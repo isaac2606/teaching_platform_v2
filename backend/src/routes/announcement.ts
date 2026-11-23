@@ -7,6 +7,7 @@ import upload from "../middleware/upload";
 import { addAnnouncement,
   getAllAnnouncements,
   getHubFeed,
+  pinAnnouncement,
  } from "../controllers/announcementController";
 
 // create an announcement
@@ -17,5 +18,8 @@ router.get("/getAnounc", verifyToken, getAllAnnouncements);
 
 // get hub feed
 router.get("/hub/:hubId", verifyToken, authorize("owner", "co_teacher", "student"), getHubFeed);
+
+// toggle pin announcement
+router.patch("/:id/pin", verifyToken, pinAnnouncement);
 
 export default router;

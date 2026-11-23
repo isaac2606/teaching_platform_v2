@@ -6,7 +6,9 @@ export interface IAnnouncement extends Document {
   hubs: mongoose.Types.ObjectId[];
   targetClasses?: mongoose.Types.ObjectId[];
   imageUrl?: string;
+  isPinned?:boolean;
   createdAt?: Date;
+  
   updatedAt?: Date;
 }
 
@@ -38,6 +40,10 @@ const AnnouncementSchema = new mongoose.Schema({
         type:String,
         default:""
     },
+    isPinned: {          
+    type: Boolean,
+    default: false,
+  },
 
      
   },

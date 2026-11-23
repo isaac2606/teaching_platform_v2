@@ -1,6 +1,12 @@
 import { Request, Response } from "express";
 import Announcement from "../models/Announcement";
 import Hub from "../models/Hub";
+import { z } from "zod";
+
+
+export const pinAnnouncementSchema = z.object({
+  isPinned: z.boolean(),
+}).strict();
 
 const addAnnouncement = async (req: Request, res: Response) => {
     try {
@@ -82,8 +88,44 @@ const getHubFeed = async (req: Request, res: Response) => {
   }
 };
 
+
+const pinAnnouncement = async (req: Request, res: Response) => {
+    try {
+        const result = pinAnnouncementSchema.safeParse(req.body);
+
+        if (!result.success) {
+            return res.status(400).json({
+                message: "Validation failed",
+                errors: result.error.flatten().fieldErrors,
+            });
+        }
+
+        const { isPinned } = result.data;
+        const announcement = await Announcement.findByIdAndUpdate(
+            req.params.id,
+            { isPinned },
+            { new: true }
+        );
+
+        if (!announcement) {
+            return res.status(404).json({ message: "Announcement not found" });
+        }
+
+        return res.status(200).json({
+            message: `Announcement ${isPinned ? "pinned" : "unpinned"} successfully`,
+            announcement,
+        });
+    } catch (err) {
+        return res.status(500).json({
+            message: "Server error",
+            error: err instanceof Error ? err.message : "Unknown error",
+        });
+    }
+};
+
 export {
     addAnnouncement,
     getAllAnnouncements,
-    getHubFeed
+    getHubFeed,
+    pinAnnouncement,
 };
