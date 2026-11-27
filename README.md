@@ -1,6 +1,7 @@
 <div align="center">
-  <h1>🎓 Praxis</h1>
+  <h1>🎓 EduSpace</h1>
   <p><strong>A modern, real-time educational platform bridging the gap between Learning Management Systems and tutoring marketplaces.</strong></p>
+  <p>🌐 <a href="https://eduspace-hub.vercel.app"><strong>Live Demo: eduspace-hub.vercel.app</strong></a></p>
   
   ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
   ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
@@ -15,7 +16,7 @@
 
 ## 🌟 Overview
 
-Praxis is a full-stack educational platform designed to empower teachers and students with dedicated "Hubs". It features strict role-based access control, real-time communication, and secure authentication to create a safe, seamless remote learning environment.
+EduSpace is a full-stack educational platform designed to empower teachers and students with dedicated "Hubs". It features strict role-based access control, real-time communication, and secure authentication to create a safe, seamless remote learning environment.
 
 ## ✨ Key Features
 
@@ -69,8 +70,8 @@ Make sure you have Node.js and MongoDB installed on your machine. You will also 
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/yourusername/praxis.git
-cd praxis
+git clone https://github.com/isaac2606/teaching_platform_v2.git
+cd teaching_platform_v2
 ```
 
 ### 2. Backend Setup
