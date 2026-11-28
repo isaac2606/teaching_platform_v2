@@ -36,7 +36,8 @@ export default function SubmitAssignmentModal({ assignment, onClose }: SubmitAss
     },
   });
 
-  const submission = submissionData?.submission;
+  // GET /my-submission returns the submission document itself (or 404 -> null)
+  const submission = submissionData ?? undefined;
   const isGraded = submission?.status === "graded";
   const isSubmitted = !!submission;
 
