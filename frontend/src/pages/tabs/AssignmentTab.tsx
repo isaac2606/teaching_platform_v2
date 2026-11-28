@@ -7,6 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import SubmitAssignmentModal from "../../components/hub/SubmitAssignmentModal";
 
 const assignmentSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -26,6 +27,7 @@ export default function AssignmentTab() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
+  const [submittingAssignment, setSubmittingAssignment] = useState(null);
   const [file, setFile] = useState(null);
 
   const isTeacher = user?.role === "teacher";
@@ -83,6 +85,7 @@ export default function AssignmentTab() {
 
   return (
     <div className="p-4 sm:p-8 relative">
+      
       <div className="flex justify-between items-center mb-8">
         <div>
           <h2 className="text-3xl font-bold text-text-primary">Assignments & Homework</h2>
@@ -135,12 +138,22 @@ export default function AssignmentTab() {
                   <svg className="w-4 h-4 text-brand-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                   <span>Due: {new Date(assignment.dueDate).toLocaleDateString()}</span>
                 </div>
-                <button 
-                  onClick={() => setSelectedAssignment(assignment)}
-                  className="text-brand-primary font-bold hover:text-white transition-colors text-sm cursor-pointer"
-                >
-                  View →
-                </button>
+                <div className="flex items-center gap-3">
+                  {!isTeacher && (
+                    <button 
+                      onClick={() => setSubmittingAssignment(assignment)}
+                      className="bg-brand-primary/20 hover:bg-brand-primary text-brand-primary hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all border border-brand-primary/30 cursor-pointer"
+                    >
+                      Submit Work
+                    </button>
+                  )}
+                  <button 
+                    onClick={() => setSelectedAssignment(assignment)}
+                    className="text-brand-primary font-bold hover:text-white transition-colors text-sm cursor-pointer"
+                  >
+                    View →
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -299,16 +312,36 @@ export default function AssignmentTab() {
               </div>
             )}
 
-            <div className="flex justify-end pt-4 border-t border-white/10">
+            <div className="flex justify-end gap-3 pt-4 border-t border-white/10">
               <button
                 onClick={() => setSelectedAssignment(null)}
                 className="bg-white/10 hover:bg-white/20 text-white px-6 py-2.5 rounded-xl font-bold transition-all cursor-pointer"
               >
                 Close
               </button>
+              {!isTeacher && (
+                <button
+                  onClick={() => {
+                    const toSubmit = selectedAssignment;
+                    setSelectedAssignment(null);
+                    setSubmittingAssignment(toSubmit);
+                  }}
+                  className="bg-brand-primary hover:bg-brand-secondary text-white px-6 py-2.5 rounded-xl font-bold transition-all shadow-[0_0_15px_rgba(var(--brand-primary),0.3)] hover:shadow-[0_0_25px_rgba(var(--brand-primary),0.5)] cursor-pointer"
+                >
+                  Submit Work
+                </button>
+              )}
             </div>
           </div>
         </div>
+      )}
+
+      {/* STUDENT SUBMISSION MODAL */}
+      {submittingAssignment && (
+        <SubmitAssignmentModal
+          assignment={submittingAssignment}
+          onClose={() => setSubmittingAssignment(null)}
+        />
       )}
     </div>
   );
