@@ -10,6 +10,9 @@ export const pinAnnouncementSchema = z.object({
 
 const addAnnouncement = async (req: Request, res: Response) => {
     try {
+        if (!req.user?.userId) {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
         const hubIds = Array.isArray(req.body.hubIds) ? req.body.hubIds : [req.body.hubIds];
         const imagePath = req.file ? req.file.path : "";
 

@@ -9,6 +9,9 @@ import { cascadeDeleteClass } from "../services/cascadeDeleteService";
 
 const createClass = async (req: Request, res: Response) => {
     try {
+        const userId = req.user?.userId;
+        if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
         const hubExists = await Hub.findById(req.body.hubId);
         if (!hubExists) {
             return res.status(404).json({ message: "Hub not found" });
@@ -16,7 +19,7 @@ const createClass = async (req: Request, res: Response) => {
 
         // Schedule Conflict Check
         const conflictingClass = await Class.findOne({ 
-             teacher: req.user.userId, 
+             teacher: userId, 
              date: req.body.date
         });
 
@@ -31,7 +34,7 @@ const createClass = async (req: Request, res: Response) => {
 
         const newClass = new Class({
             title: req.body.title,
-            teacher: req.user.userId,
+            teacher: userId,
             hub: req.body.hubId,
             date: req.body.date || "",
             imageUrl: imagePath,
@@ -48,7 +51,7 @@ const createClass = async (req: Request, res: Response) => {
                 $push: { classes: savedClass._id } 
             });
             
-            await User.findByIdAndUpdate(req.user.userId, { 
+            await User.findByIdAndUpdate(userId, { 
                 $addToSet: { classes: savedClass._id } 
             });
         } catch (linkError) {
@@ -123,12 +126,15 @@ const assignStudent = async (req: Request, res: Response) => {
 
 const joinClass = async (req: Request, res: Response) => {
     try {
+        const userId = req.user?.userId;
+        if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
         const inviteToken = req.params.inviteToken as string;
         if (!inviteToken) {
             return res.status(400).json({ message: "Invite token is required" });
         }
 
-        const result = await joinClassByInviteToken(req.user.userId, inviteToken);
+        const result = await joinClassByInviteToken(userId, inviteToken);
         
         if (!result) {
             return res.status(404).json({ message: "Class not found or invalid invite token." });
@@ -149,9 +155,12 @@ const joinClass = async (req: Request, res: Response) => {
 };
 
 const editClass = async (req: Request, res: Response) => {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
     const conflictingClass = await Class.findOne({ 
              _id: { $ne: req.params.classId },
-             teacher: req.user.userId, 
+             teacher: userId, 
              date: req.body.date
         });
 
@@ -162,7 +171,7 @@ const editClass = async (req: Request, res: Response) => {
     }
     try {
         const updatedClass = await Class.findOneAndUpdate(
-            { _id: req.params.classId, teacher: req.user.userId },
+            { _id: req.params.classId, teacher: userId },
             { $set: { 
                 title: req.body.title,
                 date: req.body.date || "",
@@ -188,12 +197,15 @@ const editClass = async (req: Request, res: Response) => {
 
 const deleteClass = async (req: Request, res: Response) => {
     try {
+        const userId = req.user?.userId;
+        if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
         const classId = req.params.classId as string;
         if (!classId) {
             return res.status(400).json({ message: "Class ID required" });
         }
 
-        const deletedClass = await cascadeDeleteClass(classId, req.user.userId);
+        const deletedClass = await cascadeDeleteClass(classId, userId);
         
         if (!deletedClass) {
             return res.status(404).json({ message: "Class not found or unauthorized" });

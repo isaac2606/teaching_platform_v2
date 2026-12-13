@@ -4,17 +4,7 @@ import Assignment from "../models/Assignment";
 import Submission from "../models/submission";
 import { SubmitAssignmentSchema, GradeSubmissionSchema } from "../schemas/submissionSchemas";
 
-interface AuthRequest extends Request {
-  user?: {
-    userId: string;
-    role?: string;
-  };
-}
-
-/**
- * Student submits or updates their own ungraded assignment submission.
- */
-export const submitAssignment = async (req: AuthRequest, res: Response) => {
+export const submitAssignment = async (req: Request, res: Response) => {
   try {
     const assignmentId = req.params.id as string;
     const studentId = req.user?.userId;
@@ -93,7 +83,7 @@ export const getAssignmentSubmissions = async (req: Request, res: Response) => {
 /**
  * Student fetches their own submission (with grade & feedback) for an assignment.
  */
-export const getMySubmission = async (req: AuthRequest, res: Response) => {
+export const getMySubmission = async (req: Request, res: Response) => {
   try {
     const assignmentId = req.params.id as string;
     const studentId = req.user?.userId;

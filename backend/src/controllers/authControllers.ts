@@ -8,6 +8,15 @@ interface DecodedToken {
   role?: string;
 }
 
+function isMongoDuplicateKeyError(err: unknown): err is { code: number } {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "code" in err &&
+    err.code === 11000
+  );
+}
+
 const getJwtSecret = () => process.env.JWT_SECRET || "eduspace-default-jwt-secret-key-2026";
 const getRefreshTokenSecret = () => process.env.REFRESH_TOKEN_SECRET || "eduspace-default-refresh-secret-key-2026";
 
@@ -36,7 +45,8 @@ const getClearCookieOptions = (): CookieOptions => ({
 
 const logout= async (req: Request, res: Response)=>{
     try{
-    const userId = req.user.userId;
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
     await User.findByIdAndUpdate(userId,{refreshToken:null});
     res.clearCookie("accessToken", getClearCookieOptions());
@@ -162,9 +172,9 @@ const register = async (req: Request, res: Response)=> {
             message:"user registered succesfully",
             user: userWithoutPassword
         })
-    }catch (err: any) {
+    } catch (err: unknown) {
         // Handle MongoDB duplicate key error (code 11000) for concurrent race conditions
-        if (err?.code === 11000) {
+        if (isMongoDuplicateKeyError(err)) {
             return res.status(400).json({ message: "User with this email already exists." });
         }
         if (err instanceof Error) {

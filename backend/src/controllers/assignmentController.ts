@@ -1,15 +1,14 @@
 import { Request, Response } from "express";
+import "multer";
 import Assignment from "../models/Assignment";
 import Hub from "../models/Hub";
 
-// Extend Request type to avoid TypeScript errors with req.user
-interface AuthRequest extends Request {
-    user?: any;
-    file?: any;
-}
-
-export const createAssignment = async (req: AuthRequest, res: Response) => {
+export const createAssignment = async (req: Request, res: Response) => {
     try {
+        if (!req.user?.userId) {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
         const { title, description, dueDate, totalPoints, type, hubId, targetClasses } = req.body;
         
         // Safely parse classes (if sent as a JSON string from FormData)

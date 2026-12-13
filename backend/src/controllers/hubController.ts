@@ -13,15 +13,18 @@ import { cascadeDeleteHub } from "../services/cascadeDeleteService";
 
 const createHub = async (req: Request, res: Response) => {
   try {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
     const inviteToken = crypto.randomBytes(8).toString("hex");
     const hub = new Hub({
       title: req.body.title,
-      teacher: req.user.userId,
+      teacher: userId,
       inviteToken:inviteToken
     });
     const savedHub = await hub.save();
     try {
-      await enrollUserInHub(req.user.userId, savedHub._id, "owner");
+      await enrollUserInHub(userId, savedHub._id, "owner");
     } catch (enrollError) {
       await Hub.findByIdAndDelete(savedHub._id);
       throw enrollError;
@@ -38,17 +41,20 @@ const createHub = async (req: Request, res: Response) => {
 
 const leaveHub = async (req: Request, res: Response) => {
   try {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
     const hub = await Hub.findById(req.params.id);
     if (!hub) {
       return res.status(404).json({ message: "Hub not found" });
     }
 
-    const membership = await Membership.findOne({ user: req.user.userId, hub: hub._id });
+    const membership = await Membership.findOne({ user: userId, hub: hub._id });
     if (!membership) {
       return res.status(200).json({ message: "Student was not in the hub" });
     }
 
-    await removeUserFromHub(req.user.userId, hub._id);
+    await removeUserFromHub(userId, hub._id);
     res.status(200).json({ message: "Student left the hub and its groups" });
   } catch (err) {
     if (err instanceof Error) {
@@ -62,6 +68,9 @@ const leaveHub = async (req: Request, res: Response) => {
 
 const kickStudent = async(req: Request, res: Response)=>{
   try {
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
     const studentId = req.params.studentId as string;
     if (!studentId) {
       return res.status(400).json({ message: "Student ID required" });
@@ -71,7 +80,7 @@ const kickStudent = async(req: Request, res: Response)=>{
     if (!hub) {
       return res.status(404).json({ message: "Hub not found" });
     }
-    if (hub.teacher.toString() !== req.user.userId) {
+    if (hub.teacher.toString() !== userId) {
       return res.status(403).json({ message: "You do not have permission to modify this hub's roster." });
     }
 
@@ -106,8 +115,9 @@ const getAllHubs = async (req: Request, res: Response) => {
 
 const getMyHubs = async (req: Request, res: Response) => {
   try {
-    const userId = req.user.userId;
-    const role = req.user.role;
+    const userId = req.user?.userId;
+    const role = req.user?.role;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
 
     if (role === "teacher") {
       const user = await User.findById(userId).populate('hubs');
@@ -165,12 +175,15 @@ const getHubByInviteToken = async (req: Request, res: Response) => {
 
 const joinHubByInviteToken = async (req: Request, res: Response) => {
     try {
+        const userId = req.user?.userId;
+        if (!userId) return res.status(401).json({ message: "Unauthorized" });
+
         const inviteToken = req.params.inviteToken as string;
         if (!inviteToken) {
             return res.status(400).json({ message: "Invite token required" });
         }
 
-        const result = await joinHubOrClassByInviteToken(req.user.userId, inviteToken);
+        const result = await joinHubOrClassByInviteToken(userId, inviteToken);
         if (!result) {
             return res.status(404).json({ message: "Hub not found or invalid invite token." });
         }
@@ -239,7 +252,8 @@ const deleteHub = async (req: Request, res: Response) => {
 
 const getDashboardStats = async (req: Request, res: Response) => {
   try {
-    const userId = req.user.userId;
+    const userId = req.user?.userId;
+    if (!userId) return res.status(401).json({ message: "Unauthorized" });
     
     const hubs = await Hub.find({ teacher: userId }).populate('classes');
     

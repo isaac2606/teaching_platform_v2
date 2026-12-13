@@ -56,7 +56,7 @@ const getUserProfile = async (req: Request, res: Response) => {
 const getContact  = async (req: Request, res: Response)=>{
 
     try{
-        
+        if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
         const user = await User.findById(req.user.userId).populate("recentUsers");
         
         if (!user) {
@@ -79,6 +79,7 @@ const getContact  = async (req: Request, res: Response)=>{
 const addNewContact  =async (req: Request, res: Response)=>{
 
     try{
+        if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
         const newContact = await User.findById(req.body.newContact) ;
         if(!newContact){
              return res.status(404).json({ message: "That contact does not exist!" });
@@ -107,6 +108,7 @@ const addNewContact  =async (req: Request, res: Response)=>{
 
 const getAllStudents = async (req: Request, res: Response)=>{
   try{
+    if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
     const user = await User.findById(req.user.userId).populate("students");
     if(!user){
         return res.status(404).json({ message: "That contact does not exist!" });
@@ -124,6 +126,7 @@ const getAllStudents = async (req: Request, res: Response)=>{
 
 const getAllTeachers = async (req: Request, res: Response)=>{
   try{
+    if (!req.user?.userId) return res.status(401).json({ message: "Unauthorized" });
     const user = await User.findById(req.user.userId).populate("teachers");
     if (!user) {
         return res.status(404).json({ message: "User not found" });
